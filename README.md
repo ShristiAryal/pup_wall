@@ -45,46 +45,51 @@ the following inputs, matched to the dataset's own folder structure:
 scripts, are hardcoded to a local filesystem location in the version of the
 code as written. Before running anything, update these path constants (or
 refactor them to read from an environment variable / config file) to point
-at your own copy of the dataset.** This is the one step of reproduction
+at your own copy of the dataset. This is the one step of reproduction
 that requires manual configuration on a new machine.
 
 ---
 
 ## 2. Repository layout
 
-All scripts live in the repository and are run from there.
+The code is organised into folders by role. Scripts are run from inside the
+`Model_Script/` folder (see §5 for the exact commands and the one path step a
+new machine needs).
 
-PUP_WALL/
-  # core model + analysis
-  wall.py
-  optical_data.py
-  recorded_protocol.py
-  interface_laws.py
-  model_builder.py
-  blind_predict.py
-  benchmarks.py
-  model_optical_compare.py
-  stage2_recorded_harness.py
-  mesh_sensitivity.py
-  # diagnostics (probes)
-  probe_AB_divergence.py
-  probe_yfloor_sweep.py
-  probe_reload_gap.py
-  # figure scripts
-  fig6_pup3_monotonic_vs_cyclic.py
-  fig7_theta_base.py
-  fig8_sh_frac.py
-  fig9_pup5_inversion.py
-  #reference inputs
-  material_properties.csv     # brick/mortar/masonry material inputs (E, G,
-                              #   f_t, c, mu_peak, mu_res, G_fI, G_fII, damage
-                              #   parameters, ...), read by interface_laws.py
-  wall_test_matrix.csv        # published per-wall summary (peak force, peak
-                              #   drift, ...), read by benchmarks.py as an
-                              #   external cross-check
-  # outputs
-  results/
-    model_optical_compare_PUP2.csv   # per-wall comparison tables 
+```
+pup_wall/
+  Model_Script/                # core model + analysis
+    wall.py
+    optical_data.py
+    recorded_protocol.py
+    interface_laws.py
+    model_builder.py
+    blind_predict.py
+    benchmarks.py
+    model_optical_compare.py
+    mesh_sensitivity.py
+  Diagnostics/                 # convergence harness + resolution probes
+    stage2_recorded_harness.py
+    probe_AB_divergence.py
+    probe_yfloor_sweep.py
+    probe_reload_gap.py
+  Figures/                     # manuscript figure scripts
+    fig6_pup3_monotonic_vs_cyclic.py
+    fig7_theta_base.py
+    fig8_sh_frac.py
+    fig9_pup5_inversion.py
+  docs/                        # reference inputs
+    material_properties.csv    #   brick/mortar/masonry material inputs (E, G,
+                               #   f_t, c, mu_peak, mu_res, G_fI, G_fII, damage
+                               #   parameters, ...), read by interface_laws.py
+    wall_test_matrix.csv       #   published per-wall summary (peak force, peak
+                               #   drift, ...), read by benchmarks.py as an
+                               #   external cross-check
+  data/                        # raw Zenodo dataset — NOT redistributed here;
+                               #   download separately (see §1 and DATA.md).
+                               #   Git-ignored.
+  Results/                     # comparison tables written/read by the scripts
+    model_optical_compare_PUP2.csv
     model_optical_compare_PUP3.csv
     model_optical_compare_PUP5.csv
   # --- meta ---
@@ -92,14 +97,18 @@ PUP_WALL/
   DATA.md
   requirements.txt
   LICENSE
+  .gitignore
+  .gitattributes
 ```
 
-All scripts are run from the repository root (e.g. `python blind_predict.py
-PUP4`). The reference CSVs (`material_properties.csv`, `wall_test_matrix.csv`)
-sit alongside the scripts; the comparison CSVs are
-written to and read from `results/`. The raw Zenodo dataset not
+The scripts in `Diagnostics/` and `Figures/` import the core modules from
+`Model_Script/`. Because of this, they must be able to find that folder on the
+Python path; the simplest way is to run from inside `Model_Script/` and point
+at the sibling scripts by relative path, or to add both folders to
+`PYTHONPATH` (see §5). The reference CSVs live in `docs/`; the comparison CSVs
+are written to and read from `Results/`. The raw Zenodo dataset is not
 included and must be downloaded separately and pointed at via the path
-constants noted above.
+constants noted in §1.
 
 ---
 
@@ -190,31 +199,51 @@ Required packages (see `requirements.txt`): `openseespy`, `numpy`, `pandas`,
 `scipy`, `matplotlib`, `xlrd`. All results reported in the accompanying
 manuscript were produced and confirmed on Windows under **Python 3.12.10**
 and **OpenSeesPy 3.8.0.0**; `requirements.txt` records the pinned versions of
-the remaining packages. The cyclic driver is deterministic — identical runs
-reproduce to the last printed digit.
+the remaining packages. The cyclic driver is deterministic in control flow.
+On a fixed machine, repeated runs reproduce the reported peaks to within the
+driver's step-resolution rounding (about ±0.3 kN, ≈0.2 percentage points of
+the reported peak errors); the same tolerance bounds the small variation seen
+across execution environments. The qualitative findings and all cross-wall
+trends are unaffected by this tolerance.
 
-Example commands (run from the repository root):
+The core scripts live in `Model_Script/`, and the diagnostics and figure
+scripts import them, so both `Model_Script/` and `Diagnostics/` need to be on
+the Python path. The commands below assume you run from the repository root
+after adding those two folders to `PYTHONPATH` for the session.
+
+On Windows (cmd):
+
+```bat
+cd path\to\pup_wall
+set PYTHONPATH=%CD%\Model_Script;%CD%\Diagnostics
+
+REM 1. Verify the joint material laws in isolation
+python Model_Script\interface_laws.py
+
+REM 2. Blind-predict one wall (no parameters moved)
+python Model_Script\blind_predict.py PUP4
+
+REM 3. List boundary conditions / gating status for all walls
+python Model_Script\blind_predict.py --list
+
+REM 4. Backbone check + drift-decomposition smoke test
+python Model_Script\benchmarks.py
+
+REM 5. Compare the frozen model to the optical field for one wall
+python Model_Script\model_optical_compare.py PUP3
+
+REM 6. Regenerate the manuscript figures (run after step 5 for each wall)
+python Figures\fig7_theta_base.py
+python Figures\fig8_sh_frac.py
+python Figures\fig9_pup5_inversion.py
+```
+
+On macOS / Linux (bash), the equivalent path setup is:
 
 ```bash
-# 1. Verify the joint material laws in isolation
-python interface_laws.py
-
-# 2. Blind-predict one wall (no parameters moved)
-python blind_predict.py PUP4
-
-# 3. List boundary conditions / gating status for all walls
-python blind_predict.py --list
-
-# 4. Backbone check + drift-decomposition smoke test
-python benchmarks.py
-
-# 5. Compare the frozen model to the optical field for one wall
-python model_optical_compare.py PUP3
-
-# 6. Regenerate the manuscript figures (run after step 5 for each wall)
-python fig7_theta_base.py
-python fig8_sh_frac.py
-python fig9_pup5_inversion.py
+cd path/to/pup_wall
+export PYTHONPATH="$PWD/Model_Script:$PWD/Diagnostics"
+python Model_Script/blind_predict.py PUP4
 ```
 
 The exact flag names (`--list`, `--gate-only`, `--max-ls`, `--verbose-solver`,
