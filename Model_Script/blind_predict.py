@@ -215,11 +215,8 @@ def plot_overlay(res, fname=None):
         tag = "COMPLETE"
     else:
         tag = "STALLED @ " + str(round(res["reached"], 3)) + "%"
+    title = wall + " blind prediction \u2014 recorded protocol"
 
-    title = (wall + " blind prediction — " + tag + "\n" +
-             "peak err (recorded): +" + str(round(res["peak_err_pos"], 1)) +
-             "% / " + str(round(res["peak_err_neg"], 1)) +
-             "%   [NO parameters tuned]")
     ax.set_title(title)
     ax.legend(loc="best", fontsize=8)
     fig.tight_layout()

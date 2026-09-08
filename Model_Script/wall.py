@@ -1,68 +1,63 @@
 
+from pathlib import Path
+
 import pandas as pd
+
 from optical_data import load_conventional_at_ls, BASE_DIR
 
 WALLS = ["PUP1", "PUP2", "PUP3", "PUP4", "PUP5", "PUP6"]
 
-FORCE_COLUMN = "F1"
+_RENAME = {
+    "Drift_TP": "drift_percent",
+    "Disp_TP": "top_plate_disp_mm",
+}
+_FORCE_COMPONENTS = ("F1",)   
+
 
 def load_wall(wall, variant="_at_LS", base_dir=BASE_DIR):
-  
+    
     if variant != "_at_LS":
         raise NotImplementedError(
-            "load_wall only knows how to load variant '_at_LS', "
-            "but you asked for: " + str(variant)
-        )
+            f"wall.load_wall: only variant '_at_LS' is implemented "
+            f"(requested {variant!r}). The optical harness and backbone check "
+            f"use _at_LS only.")
 
-    df = load_conventional_at_ls(wall, base_dir=base_dir)
-    df = df.copy()
+    df = load_conventional_at_ls(wall, base_dir=base_dir).copy()
 
-    needed_columns = ["Drift_TP", "Disp_TP"]
-    missing_columns = []
-    for col in needed_columns:
-        if col not in df.columns:
-            missing_columns.append(col)
-
-    if len(missing_columns) > 0:
+    missing = [c for c in ("Drift_TP", "Disp_TP") if c not in df.columns]
+    if missing:
         raise KeyError(
-            wall + ": missing column(s) " + str(missing_columns) +
-            ". Columns found in file: " + str(list(df.columns))
-        )
+            f"{wall}: expected column(s) {missing} not found in "
+            f"{wall}_conventional_at_LS.asc. Columns present: "
+            f"{list(df.columns)}")
 
-    df["drift_percent"] = pd.to_numeric(df["Drift_TP"], errors="coerce")
-    df["top_plate_disp_mm"] = pd.to_numeric(df["Disp_TP"], errors="coerce")
+    for raw, new in _RENAME.items():
+        df[new] = pd.to_numeric(df[raw], errors="coerce")
 
-    if FORCE_COLUMN in df.columns:
-        df["force_horizontal_kN"] = pd.to_numeric(df[FORCE_COLUMN], errors="coerce")
+
+    have = [c for c in _FORCE_COMPONENTS if c in df.columns]
+    if len(have) == len(_FORCE_COMPONENTS):
+        df["force_horizontal_kN"] = sum(
+            pd.to_numeric(df[c], errors="coerce") for c in have)
     else:
     
         df["force_horizontal_kN"] = float("nan")
-        print(
-            "NOTE " + wall + ": column '" + FORCE_COLUMN + "' not found, "
-            "so force_horizontal_kN is set to NaN (missing)."
-        )
+        print(f"NOTE {wall}: horizontal-force components {_FORCE_COMPONENTS} "
+              f"not all present (found {have}); force_horizontal_kN set NaN. "
+              f"decompose_drift does not use this column, so the Day-2 optical "
+              f"harness is unaffected; only the backbone check is.")
 
     return df
 
 
 if __name__ == "__main__":
-    walls_to_check = ["PUP2", "PUP3"]
-
-    for wall_name in walls_to_check:
-        data = load_wall(wall_name)
-
-        first_drift = data["drift_percent"].iloc[0]
-        first_disp = data["top_plate_disp_mm"].iloc[0]
-        second_force = data["force_horizontal_kN"].iloc[1]
-
-        print(
-            wall_name + ": " + str(len(data)) + " rows  "
-            "drift_percent[0]=" + "{:+.5f}".format(first_drift) + "  "
-            "Disp_TP[0]=" + "{:+.5f}".format(first_disp) + "  "
-            "F1[1]=" + "{:+.3f}".format(second_force) + " kN"
-        )
-
-
-        assert abs(first_drift) < 1e-3, wall_name + ": row 0 should be LS1 (drift ~ 0)"
-
+    
+    for w in ("PUP2", "PUP3"):
+        d = load_wall(w)
+        print(f"{w}: {len(d)} rows  "
+              f"drift_percent[0]={d['drift_percent'].iloc[0]:+.5f}  "
+              f"Disp_TP[0]={d['top_plate_disp_mm'].iloc[0]:+.5f}  "
+              f"F1[1]={d['force_horizontal_kN'].iloc[1]:+.3f} kN")
+        assert abs(d["drift_percent"].iloc[0]) < 1e-3, \
+            f"{w}: row 0 should be LS1 (drift ~ 0)"
     print("wall.py self-check OK (row 0 = paper LS1, drift ~ 0).")

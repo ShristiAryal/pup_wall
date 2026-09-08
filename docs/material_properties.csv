@@ -1,0 +1,36 @@
+parameter,symbol,value,prior,unit,test_source,measured_or_calibrated
+Masonry compressive strength (vertical),f_u,5.87,,MPa,WUP wallette compression (CEN 2002),measured
+Masonry E-modulus (vertical),E_masonry,3550,,MPa,WUP,measured
+Masonry Poisson ratio,nu,0.2,,-,WUP,measured
+Brick compressive strength (parallel to perforation),f_b_par,35,,MPa,unit tests (Table 3),measured
+Brick compressive strength (perpendicular to perforation),f_b_perp,9.4,,MPa,unit tests (Table 3),measured
+Brick flexural tensile strength (perp. to perforation),f_b_ft,1.27,,MPa,unit tests (Table 3),measured
+Shear modulus of masonry,G_masonry,890,,MPa,,assumed
+Mortar compressive strength (PUP walls mean),f_m,10.2,,MPa,mortar tests at wall test age (Table 4),measured
+Mortar flexural tensile strength (PUP walls mean),f_m_ft,2.5,,MPa,mortar tests (Table 4),measured
+Joint cohesion (bed joint),c,0.27,,MPa,TUP triplet tests (CEN 2007),measured
+Joint friction coefficient (peak),mu_peak,0.94,,-,TUP triplet tests,measured
+Joint friction coefficient (residual),mu_res,0.91,,-,TUP triplet tests,measured
+Diagonal tensile strength,f_t_diag,0.5,,MPa,QUP diagonal compression (RILEM 1991),measured
+Joint tensile strength (bed joint),f_t_joint,,0.14,MPa,,calibrated
+Mode-I fracture energy (bed joint),G_fI,,0.125,N/mm,,calibrated
+Mode-II fracture energy (bed joint),G_fII,,1.25,N/mm,,calibrated
+Joint tensile strength (head joint),f_t_head,,0.04,MPa,Wilding 2017 Table 3 (PUP vert. joint),prior/Wilding
+Joint cohesion (head joint),c_head,,0.07,MPa,Wilding 2017 Table 3 (PUP vert. joint),prior/Wilding
+Mode-I fracture energy (head joint),G_fI_head,,0.033,N/mm,,calibrated
+Mode-II fracture energy (head joint),G_fII_head,,0.33,N/mm,,calibrated
+Brick tensile strength (for crack interfaces),f_t_brick,,1.27,MPa,,calibrated/literature
+Mode-I fracture energy (brick crack),G_fI_brick,,0.107,N/mm,,calibrated/literature
+Brick crack cohesion,c_brick,,1.91,MPa,,assumed/literature
+Brick crack friction coefficient,mu_brick,,0.75,-,,assumed
+Mode-II fracture energy (brick crack),G_fII_brick,,1.068,N/mm,,calibrated/literature
+Compressive fracture energy,G_c,,,N/mm,,calibrated
+Dilatancy angle,psi,,,-,,assumed
+Interface normal stiffness (bed joint),k_n_hor,,,N/mm3,,to_derive
+Interface shear stiffness (bed joint),k_s_hor,,,N/mm3,,to_derive
+Brick elastic modulus,E_b,,14000,MPa,,literature prior
+Brick Poisson ratio,nu_brick,,0.15,-,,literature
+Hysteretic cyclic damage (ductility),damage1,0.035,0,-,,calibrated
+Hysteretic cyclic damage (energy),damage2,0.035,0,-,,calibrated
+Hybrid cohesive spring (Option B),c_coh,,,MPa,derived at runtime,derived
+Hybrid friction floor (Option B),tau_floor,,,MPa,derived at runtime,derived
