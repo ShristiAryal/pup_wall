@@ -9,7 +9,7 @@ from optical_data import (load_optical, load_reference,
 
 _trapz = getattr(np, "trapezoid", getattr(np, "trapz", None))
 
-DOCS_DIR = Path(r"C:\Users\ADMIN\Downloads\URM_Data\pup-opensees-skeleton\docs")
+DOCS_DIR = Path(__file__).resolve().parents[1] / "docs"
 MATRIX_CSV = DOCS_DIR / "wall_test_matrix.csv"
 
 MASONRY_ROWS = list(range(2, 24))   

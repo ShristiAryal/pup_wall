@@ -1,4 +1,4 @@
-# ---  Python install 
+# --- Python install
 Python/
 Codes/Python/
 **/site-packages/
@@ -24,3 +24,14 @@ Thumbs.db
 *.log
 .spyproject/
 .vscode/
+
+# --- Outputs written by the scripts (only the empty folders are kept) ---
+results/*
+!results/diagnostics/
+!results/figures/
+!results/blind_predict/
+results/diagnostics/*
+results/figures/*
+results/blind_predict/*
+!results/*/.gitkeep
+Data/

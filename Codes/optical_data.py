@@ -6,9 +6,12 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
-BASE_DIR = Path(r"C:\Users\ADMIN\Downloads\URM_Data\Data_Part_01")
-FIG_DIR = Path(r"C:\Users\ADMIN\Downloads\URM_Data\pup-opensees-skeleton"
-               r"\results\figures")
+# Paths are relative to this code folder. Expected layout (see DATA.md):
+#   <folder>\pup_wall\Codes\optical_data.py      (this file)
+#   <folder>\Data\PUP2\processed_data\...         (the dataset's wall folders)
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+BASE_DIR = BASE_DIR = _REPO_ROOT.parent / "Data"
+FIG_DIR = _REPO_ROOT / "results" / "figures"
 
 WALL_L = 2010.0   
 WALL_H = 2250.0   

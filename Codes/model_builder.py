@@ -497,7 +497,10 @@ _LADDER = (("Newton", False, 1.0e-7),
            ("KrylovNewton", False, 1.0e-5))
 
 
-def _try_step(step_mm, lever, depth=0, max_depth=8, log=None):
+# Up to 12 halvings of a failed step (8 until the revision, Decision 025): on Windows,
+# one step of PUP3's recorded protocol needs 9. A run that completes with 8 halvings
+# gives identical results with 12.
+def _try_step(step_mm, lever, depth=0, max_depth=12, log=None):
     
     ops.integrator("DisplacementControl", lever, 1, step_mm)
     disp_ceiling = 1.0e3 * abs(step_mm) + 1.0e3   # mm; blow-up sentinel

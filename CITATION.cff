@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this software archive."
+title: "pup_wall: simplified micro-model of the PUP unreinforced masonry walls in OpenSeesPy"
+version: 2.0.0
+type: software
+authors:
+  - family-names: Aryal
+    given-names: Shristi
+    orcid: "https://orcid.org/0009-0007-0954-2382"
+repository-code: "https://github.com/ShristiAryal/pup_wall"
+license: MIT
+abstract: >-
+  Model and analysis code of a two-dimensional simplified micro-model of
+  unreinforced masonry walls in OpenSeesPy, calibrated on wall PUP2 of the
+  EPFL PUP dataset, frozen, used for blind predictions of walls PUP3-PUP5, and
+  compared with the LED displacement fields of PUP2, PUP3 and PUP5.
+keywords:
+  - unreinforced masonry
+  - simplified micro-model
+  - OpenSeesPy
+  - blind prediction
+  - cyclic loading
+  - photogrammetry
+references:
+  - type: data
+    title: "Cyclic test data of six unreinforced masonry walls with different boundary conditions"
+    authors:
+      - family-names: Petry
+        given-names: Sarah
+      - family-names: Beyer
+        given-names: Katrin
+    year: 2015
+    doi: 10.5281/zenodo.8443
+    publisher:
+      name: Zenodo
